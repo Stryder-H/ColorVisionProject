@@ -1,59 +1,59 @@
-
-
 #include <iostream>
-#include <array>
-#include <vector>
+#include <string>
+#include "color.h"
+#include <filesystem>
 using namespace std;
 
+
 int main() {
-
-// variable declaration 
-    int c = 0;
-    int userInput = 0;
+  
     int userArray1[3] = {0, 0, 0};
-    string programDone = "yes";
-
-    bool colorInvalid = false;
-
-
-    cout << "Hello, this program will determine whether or not your desired color(s) are tritanopia color blind friendly. " << endl;
-    while(programDone == "yes"){
-    //Array data input
-        cout << "please enter a RGB color code. " << endl;
-        colorInvalid = false;
-        while (c <= 2) {
-            cin >> userInput;
-            userArray1[c] = userInput;
-            c++;          
-        }
-        // Evaluates user color to see if it falls within a given range for each RGB value
-        c = 0;
-        if(userArray1[0] >=212 && userArray1[0] <= 255 && userArray1[1] >= 182 && userArray1[1] <= 255 && userArray1[2] >= 0 && userArray1[2] <= 193){
-             cout << "Your color is hard for tritinopia color bling indiduvals to distinguish, plesase try another color. "<< endl;
-             colorInvalid = true;
-
-        }else if(userArray1[0] >=0 && userArray1[0] <= 40 && userArray1[1] >= 211 && userArray1[1] <= 255 && userArray1[2] >= 211 && userArray1[2] <= 255){
-             cout << "Your color is hard for tritinopia color bling indiduvals to distinguish, plesase try another color. "<< endl;
-             colorInvalid = true;       
-        
-        }else if(userArray1[0] >=128 && userArray1[0] <= 139 && userArray1[1] >= 0&& userArray1[1] <= 20 && userArray1[2] >= 0 && userArray1[2] <= 128){
-             cout << "Your color is hard for tritinopia color bling indiduvals to distinguish, plesase try another color. "<< endl;
-             colorInvalid = true;
-
-        }else{
-            colorInvalid = false;
-        }
-       
-    // if the color passes all if and elif checks  for any of the ranges then colorInvalid is set to true and triggers this if statement
-    if(colorInvalid == false){
-        cout << "Your color is Tritinopia friendly" << endl;
+    int userArray2[3] = {0, 0, 0};
+    string programNotDone = "yes";
+// loads bounds files 
+    Bounds tritBounds, rgBounds;
+    if (!loadBounds("trit_bounds.txt", tritBounds) || !loadBounds("rg_bounds.txt", rgBounds)) {
+        cout << "Bounds files are missing or somehting" << endl;
+        return 1;
     }
-        // asks the user if they want to evaluate another color and if yes it loops back to the top. 
-        //If any other data is inputed it ends the program
-        cout << "Would you like to evaulate antoher color?  (yes/no)" << endl;
-        cin >> programDone;
-    
 
+    cout << "This program will determine whether or not your desired colors are color blind friendly when compared to eachother." << endl;
+
+    while (programNotDone == "yes") {
+        userArrayInput(userArray1);
+        userArrayInput(userArray2);
+
+        bool colorInvalidArr1Trit = evalTrit(userArray1);
+        bool colorInvalidArr2Trit = evalTrit(userArray2);
+        bool colorInvalidArr1RG = evalRG(userArray1);
+        bool colorInvalidArr2RG = evalRG(userArray2);
+
+        bool colorIsPerceivableTrit = false;
+        bool colorIsPerceivableRG = false;
+
+       
+        if (!colorInvalidArr1Trit && !colorInvalidArr2Trit) {
+            colorIsPerceivableTrit = grade(userArray1, userArray2, tritBounds);
+        }
+        if (!colorInvalidArr1RG && !colorInvalidArr2RG) {
+            colorIsPerceivableRG = grade(userArray1, userArray2, rgBounds);
+        }
+
+        if (colorIsPerceivableTrit && colorIsPerceivableRG) {
+            cout << "Your colors are easy to tell apart for color blind people." << endl;
+        } else if (colorIsPerceivableRG) {
+            cout << "Your colors are hard for people with tritinpoia to tell apart." << endl;
+            cout << "but is percivable to those with red green color blindness" << endl;
+        }else if(colorIsPerceivableTrit) {
+            cout << "Your colors are hard for people with Deuteranomaly to tell apart." << endl;
+            cout << "but is percivable to those with blue yellow color blindness"<< endl;
+        }else {
+
+          cout << "Your chosen colors are hard for people with any form of color blindess to tell apart"<< endl;
+        }
+
+        cout << "Would you like to evaluate another color? (yes/no)" << endl;
+        cin >> programNotDone;
     }
 
     return 0;
