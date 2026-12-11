@@ -5,7 +5,7 @@
 **version 1.0**
 /*
 
-Description: The program takes in user RGB codes and evaultaes if they are tritinopia color blind friendly.
+Description: The program takes in user RGB codes and evaluates if they are tritanopia color blind friendly.
 
 */
 
@@ -13,19 +13,27 @@ Description: The program takes in user RGB codes and evaultaes if they are triti
 - broke up the code into multiple functions which are saved as individual cpp files
 - made it so that the code compares two rgb codes to each other unless they both are not distinguishable
 - used a header file color.h for function prototypes and struct for my array data. 
-- added file I/O, pulls the bounds values for the upper and lower variables that are used in the comparison test in the grade function( rg_bounds.txtm, trit_bounds.txt , if you're wonderign why i didnt use camel case, idk myslef it was 2am and i was tired)
+- added file I/O, pulls the bounds values for the upper and lower variables that are used in the comparison test in the grade function( rg_bounds.txtm, trit_bounds.txt , if you're wonderign why i didnt use camel case, idk myslef it was 2am and i was tired and I'm too lazy to change it)
 - moved the user  input to a function where the array's values are passed by reference
 
-
+**version 3.0**
+- added proper input validation in the user_input function
+- created a constructor that stores user rgb colors and ensures they are with a 0-255 range
+- made a class that creates a color object which utilizes 3 private variables that store the user rgb values and moved my function definitions to the public section of the class.
+- added getChannel() function which lets grade.CPP read each color channel by an index(0-2) 
+- adjusted rg and trit bounds txt files to have more accurate stored data 
+- updated main to create and use Color objects in place of the arrays.
+- userArrayInput(int arr[]) is now userColorInput() which returns a finished color object instead of filling an array
+- grade function now takes in the color objects instead of two arrays
+- added a ton of comments
 
 Short Description:
-the program now asks the user to input two RGB color codes. each of these codes is put through an if elif else statement to check if each array falls within a certain range for each rgb value, this is what the color_range_check function does, it does this for both tritanopia and Deuteranomaly. both arrays are put through this check. after that so long as both arrays don't return true for falling within the range they are then run through the grade function which takes the abs_value of the the first array minus the second array for each value within the array at c where c goes from 0-2. it then checks if the result falls within the bounds of a comparison if statement where the bounds are read and assigned from a txt file. it does this for both  tritanopia and Deuteranomaly. depending on what is returned to the main the program will state if the colors are color blind friendly. if not it will say which type of color blindness the chosen colors are ill suited for and ask the user if they want to check another to colors, the program loops until the user types anything other than yes. 
 
-
+The program loads two sets of bounds.txt files for both tritanopia and red green color blindness using file I/O. It then asks the user for two RGB color codes via userColorInput() in userInput.cpp which then builds a Color object for each one. The Color class is declared in color.h, and its functions are written in color_range_check.cpp. Each color is checked individually using the class's member functions to see whether it falls in a grey wash range both RG and BY color blindness. If both colors are not flagged as falling in the grey wash range they are then passed to the grade function. The grade function finds the absolute difference between the two colors at each channel, ex 0-2,  and checks that each difference is inside the bounds loaded from the bounds files and depending on the results sets the colorIsPerceivableTrit or colorIsPerceivableRG to true. The main then process these bool values using an if elif else check which outputs the results of the program. The user is then asked if they would like to repeat the program. 
 
 ## Developer
 
-Stryder Haynes 11/13/2026
+Stryder Haynes 12/11/2026
 
 ## Example
 
