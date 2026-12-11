@@ -1,18 +1,44 @@
 #ifndef COLOR_H
 #define COLOR_H
-// to clean up the main i decided to put my prototypes in a header file and use a struct to bundle my two arrays since im using the same ocunter variable
+
 #include <string>
 using namespace std;
 
-struct Bounds { // this stupid ah thing was a little confusing but i think i did it right
-    int lower[3];  // Rrl, Grl, Brl lower color ranges used in grade module
-    int upper[3];  // Rru, Gru, Bru upper ranges etc
+// one RGB color the values are private
+class Color {
+private:
+   //stores RGB code
+    int red;
+    int green;
+    int blue;
+
+public:
+    // takes the three RGB values as arguments (255, 0, 128)
+    Color(int r, int g, int b);        
+
+    // returns one channel by index ex 0 = red
+    // this lets grade funciton loop over the channels using a counter
+    int getChannel(int c) const;       //0 =red,1=green,2=blue
+
+    //each returns true if this color lands in one of the ranges for that type of color blindness
+    bool isInvalidTrit() const;        //replaces evalTrit
+    bool isInvalidRG() const;          //replaces evalRG
 };
-// function prtotypes
-void userArrayInput(int arr[]);
-bool evalTrit(const int rgb[]);
-bool evalRG(const int rgb[]);
+
+/*
+ Bounds struct bundles the lower and upper limits used in the grae
+*/
+struct Bounds {
+    int lower[3];  
+    int upper[3];  
+};
+
+// function prototypes
+Color userColorInput();
+//reads six numbers from a text file into a bounds and returns false if the file cat be opened or doesnt hold six numbers
 bool loadBounds(const string& filename, Bounds& bounds);
-bool grade(const int arr1[], const int arr2[], const Bounds& bounds);
+
+//returns true if the difference between the two colors is inside the bounds for red, green and blue
+bool grade(const Color& color1, const Color& color2, const Bounds& bounds);
 
 #endif
